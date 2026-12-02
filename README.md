@@ -2,7 +2,7 @@
 
 [![Autonomous Synthesis](https://img.shields.io/badge/Synthesized%20By-sovLoop%20(Stealth)-0A66C2?style=for-the-badge)](#how-this-pipeline-was-built)
 [![Foundation LLM](https://img.shields.io/badge/Model-qwen3.5%3A9b-111827?style=for-the-badge)](#how-this-pipeline-was-built)
-[![Validation](https://img.shields.io/badge/5--Fold%20OOF-MCC%200.33394-059669?style=for-the-badge)](#verified-validation-benchmark)
+[![Validation](https://img.shields.io/badge/5--Fold%20OOF-MCC%200.33953-059669?style=for-the-badge)](#verified-validation-benchmark)
 [![Security](https://img.shields.io/badge/Zero--Pickle-CWE--502%20Compliant-374151?style=for-the-badge)](#governance--production-guarantees)
 [![Kaggle Public Notebook](https://img.shields.io/badge/Kaggle%20Notebook-Public%20Kernel-20BEFF?style=for-the-badge)](https://www.kaggle.com/code/stefanoclss/bosch-production-line-performance)
 [![Kaggle Challenge](https://img.shields.io/badge/Challenge-Benchmark-0284C7?style=for-the-badge)](https://www.kaggle.com/competitions/bosch-production-line-performance)
@@ -14,7 +14,7 @@
 
 ## Executive Overview
 
-Predict `Response` (binary classification) across `154` structured predictors on `bosch-production-line-performance` under strict leak-free 5-fold out-of-fold validation to maximize `MCC`.
+Predict `Response` (binary classification) across `152` structured predictors on `bosch-production-line-performance` under strict leak-free 5-fold out-of-fold validation to maximize `MCC`.
 
 Production data science teams need pipelines that are not only accurate, but **readable, explainable, and maintainable**. Every transformation in this repository is organized by pipeline topology stage (`preprocessing`, `feature_engineering`, `objective`, `models`, `postprocess`) and validated incrementally via **sovLoop** (operating in private stealth mode).
 
@@ -37,8 +37,8 @@ Production data science teams need pipelines that are not only accurate, but **r
 | **Target Variable (`y`)** | `Response` (`binary_classification`) |
 | **Evaluation KPI** | `MCC` (Higher is better) |
 | **Baseline 5-Fold OOF Score** | `0.00000` |
-| **Champion 5-Fold OOF Score** | **`0.33394`** (`+0.33394` verified lift vs. baseline) |
-| **Cross-Fold Stability (Std. Dev.)** | `±0.00912` across `5` strict folds |
+| **Champion 5-Fold OOF Score** | **`0.33953`** (`+0.33953` verified lift vs. baseline) |
+| **Cross-Fold Stability (Std. Dev.)** | `±0.01184` across `5` strict folds |
 | **Synthesis LLM** | `qwen3.5:9b` (via **sovLoop**) |
 
 ---
@@ -49,7 +49,7 @@ Every individual model inside the unrestricted ensemble is benchmarked independe
 
 | Model Family (`key`) | Standalone Val Score | Mean Fold Fit | Mean Fold Inference | Ensemble Weight | Deployment Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Optuna LightGBM** (`lgbm`) | `0.31943 ± 0.01550` | `14039.5 ms` | `257.83 ms` | `100.0%` | `Best Solo + Fastest SLA` |
+| **Optuna LightGBM** (`lgbm`) | `0.33246 ± 0.01871` | `13953.6 ms` | `226.11 ms` | `100.0%` | `Best Solo + Fastest SLA` |
 
 ---
 
@@ -60,7 +60,7 @@ Every row below corresponds to a verified out-of-fold promotion recorded as an *
 | Iteration | Module Evolved | Active Synthesis Operations | 5-Fold OOF `MCC` | Lift | Engineering Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Gen 0** | `scaffold` | Baseline initialization | `0.00000` | `baseline` | Deterministic 5-fold leak-free baseline anchor |
-| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned` | `0.33394` | `+0.33394` | [Reference Blueprint `bosch_production_line_gold`] Bosch Production Line Performance — 52-Station Timing + Conveyor Order Magic + MCC Threshold GBDT |
+| **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned` | `0.33953` | `+0.33953` | [Reference Blueprint `bosch_production_line_gold`] Bosch Production Line Performance — 52-Station Timing + Conveyor Order Magic + MCC Threshold GBDT |
 
 ---
 
@@ -68,13 +68,13 @@ Every row below corresponds to a verified out-of-fold promotion recorded as an *
 
 ```mermaid
 flowchart LR
-    DATA["Raw Data (154 predictors)"] --> SPLIT["5-Fold CV Split"]
+    DATA["Raw Data (152 predictors)"] --> SPLIT["5-Fold CV Split"]
     SPLIT --> PRE["1. Preprocessing: median_impute, oof_target_encoding"]
     PRE --> FEAT["2. Features: raw_passthrough"]
     FEAT --> OBJ["3. Objective: standard_task_loss"]
     OBJ --> M0["4. Ensemble: Optuna LightGBM (100%)"]
     M0 --> POST["5. Post-Processing: mcc_optimal_threshold"]
-    POST --> OUT["5-Fold OOF & Holdout (MCC = 0.33394)"]
+    POST --> OUT["5-Fold OOF & Holdout (MCC = 0.33953)"]
 ```
 
 | Deliverable | Role in Production Workflow |
